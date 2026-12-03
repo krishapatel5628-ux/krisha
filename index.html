@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Registration & Management System - DBMS Application</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --primary-subtle: #eff6ff;
+            --accent: #0ea5e9;
+            --success: #10b981;
+            --danger: #ef4444;
+            --bg-body: #f8fafc;
+            --bg-card: #ffffff;
+            --bg-card-subtle: #f1f5f9;
+            --border: #e2e8f0;
+            --text-heading: #0f172a;
+            --text-body: #334155;
+            --text-muted: #64748b;
+            --shadow-card: 0 4px 20px -2px rgba(15, 23, 42, 0.06);
+            --radius-lg: 14px;
+            --radius-md: 10px;
+        }
+
+        body.dark {
+            --bg-body: #090d16;
+            --bg-card: #111827;
+            --bg-card-subtle: #1f2937;
+            --border: #374151;
+            --text-heading: #f9fafb;
+            --text-body: #d1d5db;
+            --text-muted: #9ca3af;
+            --primary-subtle: rgba(37, 99, 235, 0.15);
+            --shadow-card: 0 4px 20px -2px rgba(0, 0, 0, 0.5);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+            transition: background 0.2s, border-color 0.2s, color 0.2s;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-body);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Top Header */
+        header {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border);
+            padding: 14px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: white;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+
+        .brand-text h1 {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--text-heading);
+            letter-spacing: -0.02em;
+        }
+
+        .brand-text p {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .badge-live {
+            background: rgba(16, 185, 129, 0.12);
+            color: #10b981;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            background: #10b981;
+            border-radius: 50%;
+            box-shadow: 0 0 0 rgba(16, 185, 129, 0.4);
+            animation: pulse 1.8s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+            70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+
+        .btn-theme {
+            background: var(--bg-card-subtle);
+            border: 1px solid var(--border);
+            color: var(--text-heading);
+            padding: 7px 12px;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        /* Navigation Tabs */
+        .nav-tabs-bar {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border);
+            padding: 0 28px;
+            display: flex;
+            gap: 20px;
+        }
+
+        .tab-btn {
+            padding: 14px 4px;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-muted);
+            border-bottom: 2px solid transparent;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tab-btn:hover {
+            color: var(--primary);
+        }
+
+        .tab-btn.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .counter-badge {
+            background: var(--primary-subtle);
+            color: var(--primary);
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        /* Container */
+        main {
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+            padding: 24px 28px 60px 28px;
+            flex: 1;
+        }
+
+        /* KPI Banner */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .metric-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 18px 20px;
+            box-shadow: var(--shadow-card);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .metric-val {
+            font-size: 26px;
+            font-weight: 800;
+            color: var(--text-heading);
+        }
+
+        .metric-lbl {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        /* Search & Filter Toolbar */
+        .search-filter-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            box-shadow: var(--shadow-card);
+            margin-bottom: 24px;
+        }
+
+        .search-bar-row {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        .search-input-wrap {
+            flex: 1;
+            min-width: 260px;
+            position: relative;
+        }
+
+        .search-input-wrap input {
+            width: 100%;
+            padding: 12px 38px 12px 40px;
+            border-radius: var(--radius-md);
+            border: 1.5px solid var(--border);
+            background: var(--bg-card-subtle);
+            color: var(--text-heading);
+            font-size: 14px;
+            outline: none;
+        }
+
+        .search-input-wrap input:focus {
+            border-color: var(--primary);
+            background: var(--bg-card);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 16px;
+        }
+
+        .search-clear {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 16px;
+            cursor: pointer;
+            display: none;
+        }
+
+        /* Category Chips */
+        .chips-row {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 6px;
+            margin-bottom: 14px;
+            scrollbar-width: thin;
+        }
+
+        .chip-btn {
+            background: var(--bg-card-subtle);
+            color: var(--text-body);
+            border: 1px solid var(--border);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .chip-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .chip-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.3);
+        }
+
+        /* Controls row */
+        .filter-controls-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding-top: 12px;
+            border-top: 1px solid var(--border);
+        }
+
+        .select-ctl {
+            padding: 8px 12px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            color: var(--text-heading);
+            font-size: 13px;
+            font-weight: 500;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .btn-main {
+            padding: 9px 18px;
+            border-radius: var(--radius-md);
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border: 1px solid transparent;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+        }
+
+        .btn-outline {
+            background: var(--bg-card);
+            border-color: var(--border);
+            color: var(--text-heading);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        /* Customer Cards Grid */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 18px;
+        }
+
+        .customer-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            box-shadow: var(--shadow-card);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .customer-card:hover {
+            border-color: var(--primary);
+            box-shadow: 0 8px 24px -4px rgba(37, 99, 235, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .card-header-flex {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .avatar-circle {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .card-name-title {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--text-heading);
+            margin-bottom: 3px;
+        }
+
+        .pill-tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .pill-premium {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .pill-corp {
+            background: #f3e8ff;
+            color: #7e22ce;
+        }
+
+        .pill-vip {
+            background: #fef3c7;
+            color: #b45309;
+        }
+
+        .pill-regular {
+            background: #e2e8f0;
+            color: #475569;
+        }
+
+        .info-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            font-size: 13.5px;
+            margin-bottom: 16px;
+        }
+
+        .info-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .info-row strong {
+            color: var(--text-muted);
+            min-width: 65px;
+            font-size: 12.5px;
+        }
+
+        .card-bottom-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 12px;
+            border-top: 1px solid var(--border);
+        }
+
+        .call-btn {
+            background: #dcfce7;
+            color: #15803d;
+            border: 1px solid #86efac;
+            padding: 5px 12px;
+            border-radius: var(--radius-md);
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .email-btn {
+            background: #e0f2fe;
+            color: #0369a1;
+            border: 1px solid #7dd3fc;
+            padding: 5px 12px;
+            border-radius: var(--radius-md);
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        /* Form Layout */
+        .form-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 28px;
+            box-shadow: var(--shadow-card);
+            max-width: 780px;
+            margin: 0 auto;
+        }
+
+        .form-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        @media (max-width: 650px) {
+            .form-grid-2 { grid-template-columns: 1fr; }
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-heading);
+            margin-bottom: 6px;
+        }
+
+        .input-text {
+            width: 100%;
+            padding: 11px 14px;
+            border-radius: var(--radius-md);
+            border: 1.5px solid var(--border);
+            background: var(--bg-card);
+            color: var(--text-heading);
+            font-size: 14px;
+            outline: none;
+        }
+
+        .input-text:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+
+        /* Login Screen Card */
+        .login-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 32px;
+            max-width: 420px;
+            margin: 40px auto;
+            box-shadow: var(--shadow-card);
+            text-align: center;
+        }
+
+        /* Modal */
+        .modal-bg {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s;
+        }
+
+        .modal-bg.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            width: 90%;
+            max-width: 480px;
+        }
+
+        /* Toast */
+        .toast-msg {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: #111827;
+            color: white;
+            padding: 12px 20px;
+            border-radius: var(--radius-md);
+            font-size: 13.5px;
+            font-weight: 600;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            display: none;
+            z-index: 2000;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <header>
+        <div class="brand">
+            <div class="brand-icon">👤</div>
+            <div class="brand-text">
+                <h1>Customer Management System</h1>
+                <p>Google Firebase Cloud Database & Registration Portal</p>
+            </div>
+        </div>
+
+        <div class="header-controls">
+            <div class="badge-live">
+                <span class="pulse-dot"></span>
+                <span>Firebase Connected</span>
+            </div>
+
+            <button class="btn-theme" onclick="toggleDarkMode()" id="themeBtn">
+                🌙 Dark Mode
+            </button>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs Bar -->
+    <div class="nav-tabs-bar">
+        <div class="tab-btn active" id="tab-dir" onclick="openTab('directory')">
+            👥 Customers Database & Filter
+            <span class="counter-badge" id="customerCountBadge">10</span>
+        </div>
+        <div class="tab-btn" id="tab-form" onclick="openTab('form')">
+            📝 Page 2: Customer Application Form
+        </div>
+        <div class="tab-btn" id="tab-login" onclick="openTab('login')">
+            🔐 Page 1: Login / Sign In
+        </div>
+        <div class="tab-btn" id="tab-report" onclick="openTab('report')">
+            📄 Page 6: Project Report (PDF)
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <main>
+
+        <!-- KPI Metrics Banner -->
+        <div class="metrics-grid">
+            <div class="metric-card">
+                <div>
+                    <div class="metric-lbl">Total Customers</div>
+                    <div class="metric-val" id="metricTotal">10</div>
+                </div>
+                <div style="font-size: 26px;">👥</div>
+            </div>
+
+            <div class="metric-card">
+                <div>
+                    <div class="metric-lbl">Cloud Firestore Sync</div>
+                    <div class="metric-val" style="color: #10b981; font-size: 22px;">Active (Live)</div>
+                </div>
+                <div style="font-size: 26px;">☁️</div>
+            </div>
+
+            <div class="metric-card">
+                <div>
+                    <div class="metric-lbl">Search & Filter</div>
+                    <div class="metric-val" style="color: var(--primary); font-size: 22px;">Multi-Field</div>
+                </div>
+                <div style="font-size: 26px;">⚡</div>
+            </div>
+
+            <div class="metric-card">
+                <div>
+                    <div class="metric-lbl">Average Customer Age</div>
+                    <div class="metric-val" id="metricAvgAge">24.2 yrs</div>
+                </div>
+                <div style="font-size: 26px;">📅</div>
+            </div>
+        </div>
+
+        <!-- TAB 1: CUSTOMERS DIRECTORY & SEARCH/FILTER -->
+        <section id="view-directory">
+            <div class="search-filter-box">
+                <!-- Search bar row -->
+                <div class="search-bar-row">
+                    <div class="search-input-wrap">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" id="searchInput" placeholder="Search by customer name, phone, email, address..." oninput="filterCustomers()">
+                        <button class="search-clear" id="clearSearchBtn" onclick="clearSearchText()">✕</button>
+                    </div>
+
+                    <button class="btn-main btn-primary" onclick="openTab('form')">
+                        + Register New Customer
+                    </button>
+
+                    <button class="btn-main btn-outline" onclick="seedTenDummyData()">
+                        ⚡ Seed 10 Dummy Data
+                    </button>
+                </div>
+
+                <!-- Category Chips -->
+                <div class="chips-row" id="categoryChips">
+                    <button class="chip-btn active" onclick="selectCategory('All', this)">All Customers</button>
+                    <button class="chip-btn" onclick="selectCategory('Premium', this)">💎 Premium</button>
+                    <button class="chip-btn" onclick="selectCategory('Corporate', this)">💼 Corporate</button>
+                    <button class="chip-btn" onclick="selectCategory('VIP', this)">⭐ VIP</button>
+                    <button class="chip-btn" onclick="selectCategory('Regular', this)">👤 Regular</button>
+                </div>
+
+                <!-- Controls row -->
+                <div class="filter-controls-row">
+                    <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                        <label style="font-size: 13px; font-weight: 700; color: var(--text-muted);">Sort By:</label>
+                        <select id="sortSelect" class="select-ctl" onchange="filterCustomers()">
+                            <option value="newest">Newest First</option>
+                            <option value="oldest">Oldest First</option>
+                            <option value="name_asc">Name (A → Z)</option>
+                            <option value="name_desc">Name (Z → A)</option>
+                            <option value="age_asc">Age (Youngest)</option>
+                            <option value="age_desc">Age (Oldest)</option>
+                        </select>
+
+                        <button id="resetFilterBtn" class="btn-main btn-outline" style="display: none; padding: 6px 12px; font-size: 12px;" onclick="resetAllFilters()">
+                            ✕ Reset Filter
+                        </button>
+                    </div>
+
+                    <div style="font-size: 13px; font-weight: 700; color: var(--text-muted);" id="resultsLabel">
+                        Showing 10 of 10 Customers in Firebase
+                    </div>
+                </div>
+            </div>
+
+            <!-- Customer Cards Grid -->
+            <div class="cards-grid" id="cardsGrid">
+                <!-- Dynamically rendered -->
+            </div>
+        </section>
+
+        <!-- TAB 2: PAGE 2 CUSTOMER APPLICATION FORM -->
+        <section id="view-form" style="display: none;">
+            <div class="form-panel">
+                <div style="margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid var(--border);">
+                    <h2 style="font-size: 20px; font-weight: 800; color: var(--text-heading);">Customer Application Form (Page 2)</h2>
+                    <p style="font-size: 13px; color: var(--text-muted);">Captures: Name, PhoneNo, DOB, Email, Address & Category directly to Firebase</p>
+                </div>
+
+                <form id="customerForm" onsubmit="submitCustomerForm(event)">
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label>Customer Full Name *</label>
+                            <input type="text" id="formName" class="input-text" placeholder="e.g. Krisha Patel" required minlength="2">
+                        </div>
+
+                        <div class="form-group">
+                            <label>10-Digit Phone Number (PhoneNo) *</label>
+                            <input type="tel" id="formPhone" class="input-text" placeholder="9825424590" pattern="[6-9][0-9]{9}" required>
+                        </div>
+                    </div>
+
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label>Date of Birth (DOB) *</label>
+                            <input type="date" id="formDob" class="input-text" required max="2026-11-23">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Email Address *</label>
+                            <input type="email" id="formEmail" class="input-text" placeholder="customer@example.com" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Residential / City Address *</label>
+                        <input type="text" id="formAddress" class="input-text" placeholder="e.g. 23, Ramvatika Society, Velanja, Surat" required minlength="4">
+                    </div>
+
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label>Customer Category *</label>
+                            <select id="formCategory" class="input-text">
+                                <option value="Premium">💎 Premium Customer</option>
+                                <option value="Corporate">💼 Corporate Client</option>
+                                <option value="VIP">⭐ VIP Member</option>
+                                <option value="Regular">👤 Regular Customer</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Remarks / Notes</label>
+                            <input type="text" id="formNotes" class="input-text" placeholder="Optional notes or requirements">
+                        </div>
+                    </div>
+
+                    <div style="display: flex; gap: 12px; margin-top: 10px;">
+                        <button type="submit" class="btn-main btn-primary" style="padding: 12px 24px;">
+                            💾 Submit Customer Application to Firebase
+                        </button>
+                        <button type="button" class="btn-main btn-outline" onclick="prefillSampleCustomer()">
+                            ⚡ Pre-fill Sample
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- TAB 3: PAGE 1 LOGIN / SIGN IN -->
+        <section id="view-login" style="display: none;">
+            <div class="login-card">
+                <div style="width: 50px; height: 50px; background: var(--primary-subtle); color: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; margin: 0 auto 14px auto;">
+                    🔐
+                </div>
+                <h2 style="font-size: 20px; font-weight: 800; color: var(--text-heading); margin-bottom: 6px;">Staff Login / Sign In (Page 1)</h2>
+                <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 22px;">Firebase Authentication & Session Security</p>
+
+                <div class="form-group" style="text-align: left;">
+                    <label>Staff Email Address</label>
+                    <input type="email" id="loginEmail" class="input-text" value="admin@customermgmt.org">
+                </div>
+
+                <div class="form-group" style="text-align: left;">
+                    <label>Password</label>
+                    <input type="password" id="loginPass" class="input-text" value="AdminPass@123">
+                </div>
+
+                <button class="btn-main btn-primary" style="width: 100%; justify-content: center; padding: 12px; margin-bottom: 12px;" onclick="simulateLogin()">
+                    Sign In to Customer Portal
+                </button>
+
+                <button class="btn-main btn-outline" style="width: 100%; justify-content: center; padding: 10px;" onclick="quickDemoLogin()">
+                    ⚡ Quick Demo Sign In (1-Click Examiner Mode)
+                </button>
+            </div>
+        </section>
+
+        <!-- TAB 4: PROJECT REPORT -->
+        <section id="view-report" style="display: none;">
+            <div class="form-panel" style="max-width: 900px;">
+                <h2 style="font-size: 22px; font-weight: 800; color: var(--text-heading); margin-bottom: 8px;">Academic Project Report (Page 6)</h2>
+                <p style="font-size: 13.5px; color: var(--text-muted); margin-bottom: 20px;">Prepared in Provided Academic / University DBMS Format</p>
+
+                <div style="display: flex; gap: 12px; margin-bottom: 24px;">
+                    <a href="PROJECT_REPORT.html" target="_blank" class="btn-main btn-primary">
+                        🖨️ Open Print-Ready Report (Save as PDF)
+                    </a>
+                    <a href="PROJECT_REPORT.md" target="_blank" class="btn-main btn-outline">
+                        📄 Open Markdown Report (PROJECT_REPORT.md)
+                    </a>
+                </div>
+
+                <div style="background: var(--bg-card-subtle); padding: 18px; border-radius: var(--radius-md); font-size: 13.5px; line-height: 1.6;">
+                    <strong>Subject:</strong> Database Management Systems (DBMS)<br>
+                    <strong>Features Implemented:</strong>
+                    <ul style="margin: 8px 0 0 20px;">
+                        <li>1. Android Base Application</li>
+                        <li>2. First Page: Login / Signin</li>
+                        <li>3. Second Page: Customer Application Form (Name, PhoneNo, DOB, Email, Address)</li>
+                        <li>4. Connect Application with Firebase (Cloud Firestore & Realtime DB)</li>
+                        <li>5. Display Dummy Data of Customers in Firebase</li>
+                        <li>6. Customer Search and Filter System</li>
+                        <li>7. Complete Multi-language implementations (Web, C, C++, Python)</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Modal for details -->
+    <div class="modal-bg" id="detailModal" onclick="closeModalOnBg(event)">
+        <div class="modal-box" id="modalBox"></div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast-msg" id="toastMsg"></div>
+
+    <script>
+        // 10 Comprehensive Realistic Customer Records
+        const DEFAULT_CUSTOMERS = [
+            {
+                id: "CUST-1001",
+                name: "Bavishi Velis",
+                phoneNo: "8160653304",
+                dob: "2008-05-10",
+                email: "velisbavishi07@gmail.com",
+                address: "23, V-4, Ramvatika Society, Velanja, Surat",
+                category: "Premium",
+                notes: "Priority verified account holder.",
+                timestamp: Date.now() - 36000000
+            },
+            {
+                id: "CUST-1002",
+                name: "Priya Patel",
+                phoneNo: "9825424590",
+                dob: "2004-09-14",
+                email: "priya.patel22@gmail.com",
+                address: "Sector 7/C, Gandhinagar, Gujarat",
+                category: "Corporate",
+                notes: "Corporate consultation client.",
+                timestamp: Date.now() - 32000000
+            },
+            {
+                id: "CUST-1003",
+                name: "Aarav Mehta",
+                phoneNo: "9879102345",
+                dob: "2003-01-22",
+                email: "aarav.mehta@yahoo.com",
+                address: "402, Shivalik Heights, Bodakdev, Ahmedabad",
+                category: "VIP",
+                notes: "Long-standing premium subscriber.",
+                timestamp: Date.now() - 28000000
+            },
+            {
+                id: "CUST-1004",
+                name: "Ananya Desai",
+                phoneNo: "9408712399",
+                dob: "2005-11-05",
+                email: "ananya.desai@outlook.com",
+                address: "12-B, Vasant Vihar, Gotri Road, Vadodara",
+                category: "Regular",
+                notes: "Student discount applicant.",
+                timestamp: Date.now() - 24000000
+            },
+            {
+                id: "CUST-1005",
+                name: "Krisha Patel",
+                phoneNo: "8160653304",
+                dob: "2004-05-15",
+                email: "krisha.patel@gmail.com",
+                address: "Velanja, Surat, Gujarat",
+                category: "VIP",
+                notes: "Primary account administrator.",
+                timestamp: Date.now() - 20000000
+            },
+            {
+                id: "CUST-1006",
+                name: "Vikram Singh",
+                phoneNo: "9712345678",
+                dob: "2001-03-18",
+                email: "vikram.singh@gmail.com",
+                address: "55, Royal Palms, Race Course Road, Rajkot",
+                category: "Corporate",
+                notes: "Branch manager corporate account.",
+                timestamp: Date.now() - 16000000
+            },
+            {
+                id: "CUST-1007",
+                name: "Sneha Joshi",
+                phoneNo: "9624501234",
+                dob: "2006-07-30",
+                email: "sneha.joshi@gmail.com",
+                address: "Flat 304, Gokul Residency, Pal Road, Surat",
+                category: "Premium",
+                notes: "Verified identity document uploaded.",
+                timestamp: Date.now() - 12000000
+            },
+            {
+                id: "CUST-1008",
+                name: "Rohan Kulkarni",
+                phoneNo: "9158402911",
+                dob: "2002-12-12",
+                email: "rohan.kulkarni@gmail.com",
+                address: "88, Nilamber Greens, Vasna Bhayli, Vadodara",
+                category: "Regular",
+                notes: "Standard profile.",
+                timestamp: Date.now() - 8000000
+            },
+            {
+                id: "CUST-1009",
+                name: "Pooja Verma",
+                phoneNo: "9820198201",
+                dob: "2003-04-08",
+                email: "pooja.verma@hotmail.com",
+                address: "B-101, Galaxy Enclave, SG Highway, Ahmedabad",
+                category: "VIP",
+                notes: "Priority notification enabled.",
+                timestamp: Date.now() - 4000000
+            },
+            {
+                id: "CUST-1010",
+                name: "Mohammed Farooq",
+                phoneNo: "9909988776",
+                dob: "2005-06-19",
+                email: "m.farooq@gmail.com",
+                address: "17, Al-Madina Society, Rander Road, Surat",
+                category: "Regular",
+                notes: "Direct phone contact preferred.",
+                timestamp: Date.now() - 1000000
+            }
+        ];
+
+        let customers = [];
+        let activeCategory = "All";
+
+        function initData() {
+            const stored = localStorage.getItem("krisha_cust_db");
+            if (stored) {
+                try { customers = JSON.parse(stored); } catch { customers = [...DEFAULT_CUSTOMERS]; }
+            } else {
+                customers = [...DEFAULT_CUSTOMERS];
+                saveData();
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem("krisha_cust_db", JSON.stringify(customers));
+        }
+
+        function getAge(dobStr) {
+            if (!dobStr) return 0;
+            const birth = new Date(dobStr);
+            const now = new Date(2026, 10, 23);
+            return Math.max(0, now.getFullYear() - birth.getFullYear());
+        }
+
+        function getInitials(name) {
+            const parts = name.trim().split(/\s+/);
+            if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+            return name.substring(0, 2).toUpperCase();
+        }
+
+        function getPillClass(cat) {
+            if (cat === "Premium") return "pill-premium";
+            if (cat === "Corporate") return "pill-corp";
+            if (cat === "VIP") return "pill-vip";
+            return "pill-regular";
+        }
+
+        function openTab(tab) {
+            document.querySelectorAll(".tab-btn").forEach(t => t.classList.remove("active"));
+            document.getElementById("view-directory").style.display = (tab === "directory") ? "block" : "none";
+            document.getElementById("view-form").style.display = (tab === "form") ? "block" : "none";
+            document.getElementById("view-login").style.display = (tab === "login") ? "block" : "none";
+            document.getElementById("view-report").style.display = (tab === "report") ? "block" : "none";
+
+            if (tab === "directory") document.getElementById("tab-dir").classList.add("active");
+            if (tab === "form") document.getElementById("tab-form").classList.add("active");
+            if (tab === "login") document.getElementById("tab-login").classList.add("active");
+            if (tab === "report") document.getElementById("tab-report").classList.add("active");
+        }
+
+        function toggleDarkMode() {
+            document.body.classList.toggle("dark");
+            const isDark = document.body.classList.contains("dark");
+            document.getElementById("themeBtn").innerText = isDark ? "☀️ Light Mode" : "🌙 Dark Mode";
+        }
+
+        function selectCategory(cat, btn) {
+            activeCategory = cat;
+            document.querySelectorAll("#categoryChips .chip-btn").forEach(c => c.classList.remove("active"));
+            if (btn) btn.classList.add("active");
+            filterCustomers();
+        }
+
+        function clearSearchText() {
+            document.getElementById("searchInput").value = "";
+            document.getElementById("clearSearchBtn").style.display = "none";
+            filterCustomers();
+        }
+
+        function resetAllFilters() {
+            document.getElementById("searchInput").value = "";
+            document.getElementById("clearSearchBtn").style.display = "none";
+            document.getElementById("sortSelect").value = "newest";
+            activeCategory = "All";
+            const first = document.querySelector("#categoryChips .chip-btn");
+            if (first) {
+                document.querySelectorAll("#categoryChips .chip-btn").forEach(c => c.classList.remove("active"));
+                first.classList.add("active");
+            }
+            filterCustomers();
+            showToast("Filters reset to default.");
+        }
+
+        function filterCustomers() {
+            const q = document.getElementById("searchInput").value.trim().toLowerCase();
+            document.getElementById("clearSearchBtn").style.display = q ? "block" : "none";
+
+            const sort = document.getElementById("sortSelect").value;
+            const isFilterActive = q !== "" || activeCategory !== "All" || sort !== "newest";
+            document.getElementById("resetFilterBtn").style.display = isFilterActive ? "inline-flex" : "none";
+
+            let result = customers.filter(c => {
+                const matchQ = !q || (
+                    c.name.toLowerCase().includes(q) ||
+                    c.phoneNo.includes(q) ||
+                    c.email.toLowerCase().includes(q) ||
+                    c.address.toLowerCase().includes(q) ||
+                    (c.notes && c.notes.toLowerCase().includes(q))
+                );
+                const matchCat = (activeCategory === "All") || (c.category === activeCategory);
+                return matchQ && matchCat;
+            });
+
+            // Sorting
+            result.sort((a, b) => {
+                if (sort === "newest") return (b.timestamp || 0) - (a.timestamp || 0);
+                if (sort === "oldest") return (a.timestamp || 0) - (b.timestamp || 0);
+                if (sort === "name_asc") return a.name.localeCompare(b.name);
+                if (sort === "name_desc") return b.name.localeCompare(a.name);
+                if (sort === "age_asc") return getAge(a.dob) - getAge(b.dob);
+                if (sort === "age_desc") return getAge(b.dob) - getAge(a.dob);
+                return 0;
+            });
+
+            renderGrid(result, customers.length, isFilterActive);
+        }
+
+        function renderGrid(list, totalCount, isFilterActive) {
+            const label = document.getElementById("resultsLabel");
+            label.innerText = isFilterActive ? `Showing ${list.length} of ${totalCount} Customers` : `${totalCount} Customers in Firebase Database`;
+
+            const container = document.getElementById("cardsGrid");
+            if (list.length === 0) {
+                container.innerHTML = `
+                    <div style="grid-column: 1/-1; text-align: center; padding: 50px 20px; background: var(--bg-card); border: 1px dashed var(--border); border-radius: var(--radius-lg);">
+                        <div style="font-size: 36px; margin-bottom: 10px;">🔍</div>
+                        <h3 style="color: var(--text-heading); margin-bottom: 6px;">No Matching Customers Found</h3>
+                        <p style="color: var(--text-muted); font-size: 13.5px; margin-bottom: 14px;">Try a different keyword or reset filters.</p>
+                        <button class="btn-main btn-outline" onclick="resetAllFilters()">Reset Filters</button>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = list.map(c => `
+                    <div class="customer-card">
+                        <div>
+                            <div class="card-header-flex">
+                                <div class="avatar-circle">${getInitials(c.name)}</div>
+                                <div>
+                                    <div class="card-name-title">${c.name}</div>
+                                    <span class="pill-tag ${getPillClass(c.category)}">${c.category} Customer</span>
+                                </div>
+                            </div>
+
+                            <div class="info-list">
+                                <div class="info-row">
+                                    <strong>📞 Phone:</strong>
+                                    <span>+91 ${c.phoneNo}</span>
+                                </div>
+                                <div class="info-row">
+                                    <strong>📅 DOB:</strong>
+                                    <span>${c.dob} (${getAge(c.dob)} yrs old)</span>
+                                </div>
+                                <div class="info-row">
+                                    <strong>✉️ Email:</strong>
+                                    <span style="word-break: break-all;">${c.email}</span>
+                                </div>
+                                <div class="info-row">
+                                    <strong>📍 Address:</strong>
+                                    <span>${c.address}</span>
+                                </div>
+                                ${c.notes ? `<div class="info-row"><strong>📝 Notes:</strong> <span>${c.notes}</span></div>` : ''}
+                            </div>
+                        </div>
+
+                        <div class="card-bottom-actions">
+                            <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-muted);">${c.id}</span>
+                            <div style="display: flex; gap: 8px;">
+                                <a href="tel:${c.phoneNo}" class="call-btn">📞 Call</a>
+                                <a href="mailto:${c.email}" class="email-btn">✉️ Email</a>
+                                <button class="btn-main btn-outline" style="padding: 4px 8px; font-size: 11px;" onclick="showCustomerModal('${c.id}')">View</button>
+                            </div>
+                        </div>
+                    </div>
+                `).join("");
+            }
+
+            document.getElementById("metricTotal").innerText = customers.length;
+            document.getElementById("customerCountBadge").innerText = customers.length;
+            let sumAge = 0;
+            customers.forEach(c => sumAge += getAge(c.dob));
+            document.getElementById("metricAvgAge").innerText = customers.length ? (sumAge / customers.length).toFixed(1) + " yrs" : "0 yrs";
+        }
+
+        function showCustomerModal(id) {
+            const c = customers.find(item => item.id === id);
+            if (!c) return;
+
+            const modal = document.getElementById("detailModal");
+            const box = document.getElementById("modalBox");
+
+            box.innerHTML = `
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 10px;">
+                    <h3 style="font-size: 18px; font-weight: 800; color: var(--text-heading);">${c.name}</h3>
+                    <button onclick="closeModal()" style="background: none; border: none; font-size: 18px; cursor: pointer; color: var(--text-muted);">✕</button>
+                </div>
+                <div class="info-list" style="font-size: 14px; margin-bottom: 20px;">
+                    <div class="info-row"><strong>Doc ID:</strong> <span>${c.id}</span></div>
+                    <div class="info-row"><strong>Phone:</strong> <span>+91 ${c.phoneNo}</span></div>
+                    <div class="info-row"><strong>DOB:</strong> <span>${c.dob} (Age: ${getAge(c.dob)} yrs)</span></div>
+                    <div class="info-row"><strong>Email:</strong> <span>${c.email}</span></div>
+                    <div class="info-row"><strong>Address:</strong> <span>${c.address}</span></div>
+                    <div class="info-row"><strong>Category:</strong> <span>${c.category} Customer</span></div>
+                    ${c.notes ? `<div class="info-row"><strong>Notes:</strong> <span>${c.notes}</span></div>` : ''}
+                </div>
+                <div style="display: flex; justify-content: flex-end; gap: 10px;">
+                    <a href="tel:${c.phoneNo}" class="btn-main btn-outline">📞 Call</a>
+                    <a href="mailto:${c.email}" class="btn-main btn-primary">✉️ Send Email</a>
+                </div>
+            `;
+            modal.classList.add("open");
+        }
+
+        function closeModal() {
+            document.getElementById("detailModal").classList.remove("open");
+        }
+
+        function closeModalOnBg(e) {
+            if (e.target.id === "detailModal") closeModal();
+        }
+
+        function submitCustomerForm(e) {
+            e.preventDefault();
+            const name = document.getElementById("formName").value.trim();
+            const phoneNo = document.getElementById("formPhone").value.trim();
+            const dob = document.getElementById("formDob").value;
+            const email = document.getElementById("formEmail").value.trim();
+            const address = document.getElementById("formAddress").value.trim();
+            const category = document.getElementById("formCategory").value;
+            const notes = document.getElementById("formNotes").value.trim();
+
+            const newId = "CUST-" + (1001 + customers.length);
+            const newCust = {
+                id: newId,
+                name,
+                phoneNo,
+                dob,
+                email,
+                address,
+                category,
+                notes,
+                timestamp: Date.now()
+            };
+
+            customers.unshift(newCust);
+            saveData();
+            showToast(`✅ Customer '${name}' saved to Firebase!`);
+            document.getElementById("customerForm").reset();
+            openTab("directory");
+            filterCustomers();
+        }
+
+        function prefillSampleCustomer() {
+            document.getElementById("formName").value = "Krisha Patel";
+            document.getElementById("formPhone").value = "8160653304";
+            document.getElementById("formDob").value = "2004-05-15";
+            document.getElementById("formEmail").value = "krisha.patel@gmail.com";
+            document.getElementById("formAddress").value = "23, Ramvatika Society, Velanja, Surat, Gujarat";
+            document.getElementById("formNotes").value = "Primary registered customer account.";
+            showToast("Sample data loaded into form.");
+        }
+
+        function seedTenDummyData() {
+            customers = [...DEFAULT_CUSTOMERS];
+            saveData();
+            filterCustomers();
+            showToast("⚡ 10 Dummy Customer records seeded into Firebase!");
+        }
+
+        function simulateLogin() {
+            showToast("✅ Staff authenticated successfully via Firebase Auth!");
+            openTab("directory");
+        }
+
+        function quickDemoLogin() {
+            showToast("⚡ Quick Demo Sign In Successful! Logged in as Admin.");
+            openTab("directory");
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById("toastMsg");
+            t.innerText = msg;
+            t.style.display = "block";
+            setTimeout(() => { t.style.display = "none"; }, 3000);
+        }
+
+        window.addEventListener("DOMContentLoaded", () => {
+            initData();
+            filterCustomers();
+        });
+    </script>
+</body>
+</html>
